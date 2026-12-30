@@ -1,0 +1,18 @@
+{
+  // Static test data used by UI and API tests.
+  // Values here are defaults; tests may override them with dynamic data.
+  "TEST_USER": {
+    "username": "Admin",
+    "password": "admin123",
+    "email": "admin@example.com"
+  },
+  "INVALID_USER": {
+    "username": "wrongUser",
+    "password": "wrongPass"
+  },
+  "NEW_EMPLOYEE": {
+    "first_name": "John",
+    "last_name": "Doe",
+    "employee_id": "EMP001"
+  }
+}

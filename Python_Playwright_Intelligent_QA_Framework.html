@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Python Playwright Intelligent QA Framework</title>
+<meta name="claude:search" content="A one-page project brief for an AI-powered Playwright QA automation framework with four LangChain agents (Planner, Generator, Healer, Failure Analyzer), LangGraph orchestrator, MCP servers, versioned prompts, POM page objects, REST API clients, pytest fixtures and GitHub Actions CI/CD. Readers scroll through problem and solution, an agent-flow diagram, Mermaid architecture, workflow and sequence diagrams, agent cards, test coverage tables, the .env configuration, setup commands and roadmap. Styled as a colourful technical explainer with a gradient header and numbered section cards.">
+<style>
+/* VOICE work: a project brief for QA engineers and reviewers, every claim traceable to the framework code/
+   IDEA   a sibling of Multi_Agent_RAG_SDD_QA_Framework.html: same header, pill navigation and numbered section cards
+   PICTURE a clickable agent line: pick a request type and the agents that run light up, with the route_next jumps
+   COLOUR light #f4f6fb page, indigo-sky-emerald header, one fixed hue per agent used in the SVG, cards and Mermaid
+   TYPE   Segoe UI for text, Consolas for code (as in the reference)
+   LAYOUT header + sticky pills, then one 1120px column of section cards; diagrams scroll sideways on phones */
+:root {
+  color-scheme: light;
+  --bg: #f4f6fb; --surface: #ffffff; --soft: #eef1f7; --soft-2: #fbfcfe;
+  --ink: #1f2633; --muted: #5b6474; --faint: #7a8394; --line: #e3e7ef; --line-2: #e8ebf2; --dash: #d5dbe7;
+  --indigo: #4f46e5;
+  --a1: #4f46e5; --a2: #0ea5e9; --a3: #14b8a6; --a4: #ec4899; --a5: #8b5cf6; --a6: #f97316; --gate: #f59e0b; --rep: #334155;
+  --ok: #22c55e; --ok-bg: #d9f5e5; --ok-ink: #11663a;
+  --warn: #f59e0b; --warn-bg: #fdefc4; --warn-ink: #7a5300;
+  --bad-bg: #fbd9d4; --bad-ink: #9b2216;
+  --skip-bg: #f1f3f7; --skip-ink: #334155;
+  --blue-bg: #d8e9ff; --blue-ink: #164f99; --purple-bg: #e6dcff; --purple-ink: #4b2aa8;
+  --code-bg: #1e2433; --code-ink: #e8ecf4;
+  --font: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --mono: Consolas, "Cascadia Code", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 var(--font); overflow-x: clip; }
+img { max-width: 100%; }
+h1, h2, h3, h4 { text-wrap: balance; line-height: 1.25; }
+a { color: var(--indigo); }
+:focus-visible { outline: 3px solid var(--indigo); outline-offset: 2px; border-radius: 6px; }
+code { font-family: var(--mono); font-size: .9em; background: var(--soft); padding: 1px 6px; border-radius: 5px; overflow-wrap: anywhere; }
+pre { font-family: var(--mono); font-size: 14px; background: var(--code-bg); color: var(--code-ink); border-radius: 12px; padding: 16px 18px; overflow-x: auto; line-height: 1.55; margin: 0; }
+pre code { background: none; padding: 0; color: inherit; font-size: inherit; overflow-wrap: normal; }
+pre .c { color: #8b95a8; } pre .s { color: #a5e3a1; } pre .k { color: #ffd479; } pre .ok { color: #86efac; }
+
+header.top { margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 44px); padding-bottom: 40px; background: linear-gradient(120deg, #4f46e5, #0ea5e9 55%, #10b981); color: #fff; text-align: center; }
+.top-inner { max-width: 1120px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+header h1 { margin: 0 0 10px; font-size: clamp(28px, 4.4vw, 38px); }
+header p.lead { margin: 0 auto; max-width: 780px; font-size: 18px; opacity: .96; }
+.chain { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 22px 0 0; padding: 0; list-style: none; }
+.chain li { background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .35); border-radius: 99px; padding: 4px 12px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.chain li i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px #fff; }
+.chain .arrow { background: none; border: 0; padding: 4px 0; opacity: .8; }
+.hero-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 26px auto 0; max-width: 980px; }
+.hero-stat { background: rgba(255, 255, 255, .95); color: var(--ink); border-radius: 14px; padding: 12px 14px; text-align: left; box-shadow: 0 6px 20px rgba(20, 30, 70, .12); }
+.hero-stat b { display: block; font-size: 26px; line-height: 1.15; }
+.hero-stat span { font-size: 13px; color: var(--muted); }
+.hero-stat .bar { height: 4px; border-radius: 4px; margin-bottom: 8px; background: var(--c); width: 36px; }
+.hero-note { margin: 14px auto 0; font-size: 14px; opacity: .95; max-width: 780px; }
+
+nav.pills { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+nav.pills a { text-decoration: none; color: #3b4252; font-size: 14px; padding: 5px 12px; border-radius: 99px; background: var(--soft); }
+nav.pills a:hover, nav.pills a[aria-current="true"] { background: var(--indigo); color: #fff; }
+@media (max-width: 900px) { nav.pills { position: static; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; } nav.pills a { white-space: nowrap; } }
+
+main { max-width: 1120px; margin: 0 auto; padding-block: 8px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+section { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px 26px; margin: 26px 0; box-shadow: 0 2px 10px rgba(30, 40, 80, .04); scroll-margin-top: 70px; min-width: 0; }
+h2 { margin: 0 0 6px; font-size: 25px; display: flex; align-items: center; gap: 12px; }
+h2 .num { flex: none; width: 36px; height: 36px; border-radius: 50%; color: #fff; display: grid; place-items: center; font-size: 17px; background: var(--n); }
+h3 { margin: 26px 0 8px; font-size: 19px; }
+h4 { margin: 0; font-size: 16px; }
+.sub { color: var(--muted); margin: 0 0 14px; max-width: 80ch; }
+.diagram { background: var(--soft-2); border: 1px dashed var(--dash); border-radius: 12px; padding: 16px; margin: 14px 0; overflow-x: auto; text-align: center; }
+.diagram pre.mermaid { background: none; color: var(--faint); padding: 0; margin: 0; border-radius: 0; font-size: 12px; text-align: left; }
+.diagram pre.mermaid[data-processed] { color: var(--ink); font-family: var(--font); text-align: center; }
+.diagram pre.mermaid svg foreignObject { overflow: visible; }
+.diagram figcaption { font-size: 13.5px; color: var(--muted); margin-top: 8px; }
+@media (max-width: 700px) { .diagram pre.mermaid svg { min-width: 620px; } }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 14px 0; }
+.card { border-radius: 12px; padding: 14px 16px; border: 1px solid transparent; min-width: 0; }
+.card b.t { display: block; font-size: 16px; margin-bottom: 4px; }
+.card p { margin: 0; }
+.card ul, .card ol { margin: 6px 0 0; padding-left: 20px; }
+.green { background: #e7f8ef; border-color: #b7ebcd; } .yellow { background: #fff6dd; border-color: #f7df9a; }
+.blue { background: #e6f1ff; border-color: #b9d6fb; } .purple { background: #f1ecff; border-color: #d6c8fb; }
+.red { background: #fde9e7; border-color: #f6c3bd; } .gray { background: #f1f3f7; border-color: #dfe3ea; }
+.pink { background: #fdeef6; border-color: #f7c5de; } .cyan { background: #e3f8fc; border-color: #a9e5f1; }
+.orange { background: #fff1e6; border-color: #fcd2b0; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 10px 0; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line-2); vertical-align: top; }
+th { background: var(--bg); font-size: 13px; color: var(--muted); white-space: nowrap; }
+td.id { font-family: var(--mono); font-size: 13.5px; white-space: nowrap; }
+.pill { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.p-green { background: var(--ok-bg); color: var(--ok-ink); } .p-yellow { background: var(--warn-bg); color: var(--warn-ink); }
+.p-blue { background: var(--blue-bg); color: var(--blue-ink); } .p-purple { background: var(--purple-bg); color: var(--purple-ink); }
+.p-red { background: var(--bad-bg); color: var(--bad-ink); } .p-gray { background: var(--skip-bg); color: var(--skip-ink); }
+.note { border-left: 5px solid var(--indigo); background: #f1f0ff; padding: 12px 16px; border-radius: 8px; margin: 14px 0; }
+.note.warn { border-color: var(--warn); background: #fff7e6; }
+.note.good { border-color: var(--ok); background: #eefbf3; }
+.note ul { margin: 6px 0 0; padding-left: 20px; }
+.split { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.split > * { min-width: 0; }
+footer { text-align: center; color: var(--faint); font-size: 14px; padding: 20px 16px 32px; }
+
+/* clickable agent flow */
+.modes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); margin: 16px 0 12px; }
+.modes .label { font-size: 13px; font-weight: 600; color: var(--muted); margin-right: 4px; }
+.modes button { font: inherit; font-size: 14px; cursor: pointer; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 7px 14px; min-height: 40px; }
+.modes button:hover { border-color: var(--indigo); }
+.modes button[aria-pressed="true"] { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+.flow-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--soft-2); }
+#flow-svg { display: block; width: 100%; height: auto; min-width: 900px; font-family: var(--font); }
+#flow-svg .st, #flow-svg .res, #flow-svg .llm { transition: opacity .3s; }
+#flow-svg .off { opacity: .2; }
+#flow-svg .edge { stroke: #a3acbb; stroke-width: 2; }
+#flow-svg .edge.cross { stroke-dasharray: 3 4; }
+#flow-svg .edge.on, #flow-svg .jump { stroke: #1f2633; stroke-width: 2.6; stroke-dasharray: 7 5; animation: flow 1s linear infinite; }
+#flow-svg .jump { fill: none; }
+#flow-svg .rail { stroke: #cbd5e1; stroke-width: 2; stroke-dasharray: 2 5; }
+#flow-svg .llm { stroke: #06b6d4; stroke-width: 1.6; stroke-dasharray: 4 4; }
+#flow-svg .conn { stroke: #a3acbb; stroke-width: 1.4; stroke-dasharray: 2 4; }
+#flow-svg .sn { font-size: 13px; font-weight: 700; fill: #1f2633; }
+#flow-svg .sp { font-size: 12px; fill: #5b6474; }
+#flow-svg .nb { font-size: 14px; font-weight: 700; fill: #fff; }
+#flow-svg .bt { font-size: 14px; font-weight: 600; fill: #164e63; }
+#flow-svg .ra { font-size: 12.5px; font-weight: 700; fill: #1f2633; }
+#flow-svg .rb { font-size: 12px; fill: #5b6474; }
+#flow-svg .lab { font-size: 13px; fill: #5b6474; }
+@keyframes flow { to { stroke-dashoffset: -24; } }
+@media (prefers-reduced-motion: reduce) { #flow-svg .edge.on, #flow-svg .jump { animation: none; } }
+.readout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 14px; margin: 12px 0 0; }
+.readout > div { background: var(--bg); border-radius: 12px; padding: 12px 14px; }
+.readout h5 { margin: 0 0 4px; font-size: 13px; color: var(--muted); }
+.readout p { margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip { font-family: var(--mono); font-size: 13px; padding: 2px 10px; border-radius: 99px; color: #fff; background: var(--c); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13.5px; color: var(--muted); margin: 10px 0 0; }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.legend svg { flex: none; }
+@media (max-width: 640px) { .readout { grid-template-columns: minmax(0, 1fr); } }
+
+/* steps and journey */
+.steps { list-style: none; margin: 14px 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); }
+.steps li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--surface); }
+.steps .dot { width: 34px; height: 34px; border-radius: 50%; color: #fff; display: grid; place-items: center; font-weight: 700; background: var(--n); }
+.steps .head { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; justify-content: space-between; }
+.steps p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+
+/* agent cards */
+.agent-jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.agent-jump a { text-decoration: none; font-weight: 600; font-size: 14px; color: #fff; background: var(--c); padding: 6px 14px; border-radius: 99px; }
+.agent { border: 1px solid var(--line); border-radius: 14px; margin: 18px 0; overflow: hidden; scroll-margin-top: 70px; }
+.agent-top { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 18px; background: var(--tint); border-bottom: 1px solid var(--line); }
+.agent-top .who { display: flex; gap: 12px; align-items: center; }
+.agent-top .badge { width: 40px; height: 40px; border-radius: 12px; background: var(--c); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 18px; flex: none; }
+.agent-top h4 { font-size: 19px; }
+.agent-top .role { font-size: 14px; color: var(--muted); }
+.agent-body { padding: 16px 18px; display: grid; gap: 14px 22px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); }
+.agent-body .full { grid-column: 1 / -1; }
+.kv h5 { margin: 0 0 4px; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.kv h5::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.kv p, .kv li { font-size: 15px; margin: 0; }
+.kv ul { margin: 0; padding-left: 20px; }
+.io { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px; }
+.io > div { background: var(--bg); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+.checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.checks li { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+
+/* code */
+.code-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; background: #161b27; color: var(--code-ink); padding: 8px 14px; border-radius: 12px 12px 0 0; font-family: var(--mono); font-size: 13px; margin-top: 14px; }
+.code-head + pre { border-radius: 0 0 12px 12px; font-size: 13.5px; }
+.btn { font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; border-radius: 8px; padding: 6px 12px; border: 1px solid #3a4459; background: transparent; color: var(--code-ink); min-height: 34px; }
+.tree { font-size: 13.5px; line-height: 1.7; }
+@media (max-width: 560px) { section { padding: 18px 16px; } .checks li { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <h1>🎭 Python Playwright Intelligent QA Framework</h1>
+    <p class="lead">A beginner-friendly automation framework using Python, Playwright and Pytest with Page Object Model, REST API clients, four LangChain AI agents (Planner, Generator, Healer, Failure Analyzer), LangGraph orchestrator, MCP servers, versioned prompts and GitHub Actions CI/CD.</p>
+    <ul class="chain" aria-label="Pipeline">
+      <li style="--c:#cbd5e1"><i></i>Configuration (.env)</li><li class="arrow">→</li>
+      <li style="--c:#4f46e5"><i></i>Planner Agent</li><li class="arrow">→</li>
+      <li style="--c:#8b5cf6"><i></i>Generator Agent</li><li class="arrow">→</li>
+      <li style="--c:#ec4899"><i></i>Failure Analyzer Agent</li><li class="arrow">→</li>
+      <li style="--c:#0ea5e9"><i></i>Healer Agent</li><li class="arrow">→</li>
+      <li style="--c:#f97316"><i></i>Playwright UI + API Tests</li><li class="arrow">→</li>
+      <li style="--c:#334155"><i></i>Reports & CI/CD</li>
+    </ul>
+    <div class="hero-stats">
+      <div class="hero-stat" style="--c:#4f46e5"><div class="bar"></div><b>4</b><span>LangChain AI agents</span></div>
+      <div class="hero-stat" style="--c:#0ea5e9"><div class="bar"></div><b>79</b><span>test cases collected by pytest</span></div>
+      <div class="hero-stat" style="--c:#14b8a6"><div class="bar"></div><b>3</b><span>API test modules</span></div>
+      <div class="hero-stat" style="--c:#ec4899"><div class="bar"></div><b>3</b><span>UI test modules</span></div>
+      <div class="hero-stat" style="--c:#8b5cf6"><div class="bar"></div><b>3</b><span>E2E test modules</span></div>
+      <div class="hero-stat" style="--c:#22c55e"><div class="bar"></div><b>3</b><span>MCP server stubs</span></div>
+    </div>
+    <p class="hero-note">Target UI: OrangeHRM demo (opensource-demo.orangehrmlive.com) · Target API: ReqRes demo (reqres.in/api) · Configuration loaded from <code>.env</code> via python-dotenv · AI keys loaded from Groq Key, Google gemoni key, NVDIA Key, NVDIA Test key</p>
+  </div>
+</header>
+
+<nav class="pills" aria-label="Sections">
+  <a href="#overview">1. Problem and solution</a>
+  <a href="#architecture">2. Architecture</a>
+  <a href="#flow">3. Agent flow</a>
+  <a href="#agents">4. The four agents</a>
+  <a href="#automation">5. Automation framework</a>
+  <a href="#api">6. API layer</a>
+  <a href="#mcp">7. MCP servers</a>
+  <a href="#prompts">8. Versioned prompts</a>
+  <a href="#cicd">9. CI/CD</a>
+  <a href="#coverage">10. Test coverage</a>
+  <a href="#run-it">11. Run it</a>
+  <a href="#limits">12. Limits</a>
+</nav>
+
+<main>
+
+<!-- ======================= 1. PROBLEM AND SOLUTION ======================= -->
+<section id="overview">
+  <h2><span class="num" style="--n:#ef4444">1</span>Problem statement and solution</h2>
+  <p class="sub">UI and API automation tests are often written from scratch for every feature, with brittle locators, hard-coded sleeps and no traceability from requirement to test result.</p>
+
+  <div class="split">
+    <div class="card red">
+      <b class="t">😩 Problem statement</b>
+      <p>For every feature a QA engineer repeats:</p>
+      <ol>
+        <li>Write Playwright scripts by hand</li>
+        <li>Pick selectors that break when the UI changes</li>
+        <li>Add hard-coded sleeps that make tests flaky</li>
+        <li>Write API clients and assertions from scratch</li>
+        <li>Collect screenshots and logs manually</li>
+        <li>Maintain configuration in multiple places</li>
+      </ol>
+      <p style="margin-top:8px">The result is slow, brittle suites that are hard to extend and debug.</p>
+    </div>
+    <div class="card green">
+      <b class="t">💡 Proposed solution</b>
+      <p>A modular Python framework where:</p>
+      <ul>
+        <li><b>Page Object Model</b> separates UI structure from test logic in <code>pages/</code> and <code>pages/components/</code></li>
+        <li><b>Reusable API clients</b> in <code>api/clients/</code> with endpoint constants in <code>api/endpoints/</code></li>
+        <li><b>Centralised configuration</b> loaded from <code>.env</code> via <code>config/settings.py</code></li>
+        <li><b>Pytest fixtures</b> in <code>conftest.py</code> give each test a fresh browser page and API request context</li>
+        <li><b>Four LangChain AI agents</b> (Planner, Generator, Healer, Failure Analyzer) assist test creation and failure triage</li>
+        <li><b>LangGraph orchestrator</b> coordinates agents through shared state</li>
+        <li><b>MCP servers</b> expose browser, filesystem and tool registry interfaces</li>
+        <li><b>Versioned prompts</b> in <code>prompts/</code> guide AI-assisted test generation</li>
+        <li><b>GitHub Actions CI/CD</b> runs tests on push, pull request and schedule</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Design goals</h3>
+  <div class="cards">
+    <div class="card blue"><b class="t">🧩 Beginner-friendly</b>Clear class names, short methods and Arrange-Act-Assert test structure.</div>
+    <div class="card purple"><b class="t">🔧 Maintainable</b>Page Objects and reusable components mean UI changes are fixed in one place.</div>
+    <div class="card cyan"><b class="t">🤖 AI-assisted</b>LangChain agents help plan, generate, analyse failures and suggest locator fixes.</div>
+    <div class="card orange"><b class="t">☁️ CI/CD ready</b>GitHub Actions workflow installs dependencies, Playwright browsers and runs pytest.</div>
+  </div>
+</section>
+
+<!-- ======================= 2. ARCHITECTURE ======================= -->
+<section id="architecture">
+  <h2><span class="num" style="--n:#3b82f6">2</span>Solution architecture</h2>
+  <p class="sub">Pytest drives test execution. Playwright browsers and API contexts come from <code>conftest.py</code> fixtures. Page objects and API clients wrap the low-level calls. LangChain agents and MCP servers sit alongside as assistance layers orchestrated by LangGraph.</p>
+  <figure class="diagram">
+<pre class="mermaid">
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Segoe UI, system-ui, sans-serif", "fontSize": "15px", "primaryColor": "#dbeafe", "primaryBorderColor": "#3b82f6", "primaryTextColor": "#1e293b", "lineColor": "#64748b", "clusterBkg": "#fbfcfe", "clusterBorder": "#cbd5e1"}, "flowchart": {"curve": "basis", "htmlLabels": true}}}%%
+flowchart TB
+  user(["👤 QA engineer"]):::start
+  pytest["🧪 pytest runner<br/>conftest.py fixtures"]:::gray
+  subgraph UI["🎭 UI automation · pages/"]
+    lp["login_page.py"]:::u1
+    dp["dashboard_page.py"]:::u1
+    up["user_page.py"]:::u1
+    com["components/<br/>header, sidebar,<br/>modal, data_table"]:::u1
+  end
+  subgraph API["🌐 API automation · api/"]
+    bc["base_client.py"]:::a1
+    ac["auth_client.py"]:::a1
+    ep["endpoints/<br/>user, employee"]:::a1
+    sc["schemas/<br/>user, employee"]:::a1
+  end
+  subgraph AG["🤖 LangChain agents · agents/"]
+    pl["1 · Planner"]:::ag1
+    ge["2 · Generator"]:::ag2
+    fa["3 · Failure Analyzer"]:::ag3
+    he["4 · Healer"]:::ag4
+    ba["base_agent.py"]:::ag5
+    wf["workflow.py<br/>LangGraph"]:::ag6
+  end
+  subgraph MC["🔌 MCP layer · mcp/"]
+    bs["browser_server.py"]:::m1
+    fs["filesystem_server.py"]:::m1
+    tr["tool_registry.py"]:::m1
+  end
+  pr["📄 prompts/<br/>v1-v4 + templates"]:::p1
+  te["🧪 tests/<br/>ui, api, e2e"]:::te
+  re["📊 reports/<br/>html, screenshots,<br/>videos, traces, logs"]:::rep
+  app(["🌐 OrangeHRM demo site"]):::start
+  api2["📡 ReqRes demo API"]:::start
+  user --> pytest
+  pytest --> te
+  te --> UI
+  te --> API
+  UI --> app
+  API --> api2
+  pytest -. "calls" .-> AG
+  AG -. "uses prompts" .-> pr
+  AG -. "calls tools" .-> MC
+  MC -. "inspects" .-> re
+  pytest --> re
+  classDef start fill:#1e293b,stroke:#1e293b,color:#ffffff
+  classDef gray fill:#f1f5f9,stroke:#94a3b8,color:#334155
+  classDef u1 fill:#e0f2fe,stroke:#0ea5e9,color:#075985
+  classDef a1 fill:#ccfbf1,stroke:#14b8a6,color:#134e4a
+  classDef ag1 fill:#e0e7ff,stroke:#4f46e5,color:#312e81
+  classDef ag2 fill:#e0f2fe,stroke:#0ea5e9,color:#075985
+  classDef ag3 fill:#fce7f3,stroke:#ec4899,color:#831843
+  classDef ag4 fill:#ede9fe,stroke:#8b5cf6,color:#4c1d95
+  classDef ag5 fill:#fef3c7,stroke:#f59e0b,color:#78350f
+  classDef ag6 fill:#dcfce7,stroke:#22c55e,color:#14532d
+  classDef m1 fill:#e2e8f0,stroke:#334155,color:#0f172a
+  classDef p1 fill:#fff6dd,stroke:#f59e0b,color:#78350f
+  classDef te fill:#ede9fe,stroke:#8b5cf6,color:#4c1d95
+  classDef rep fill:#dcfce7,stroke:#22c55e,color:#14532d
+</pre>
+    <figcaption>Solid arrows are data flow, dotted arrows are assistance calls. pytest is the entry point; agents never modify test code without human approval.</figcaption>
+  </figure>
+
+  <div class="cards">
+    <div class="card blue"><b class="t">🧪 Test runner</b>pytest with <code>pytest.ini</code> (<code>testpaths = tests</code>).</div>
+    <div class="card cyan"><b class="t">🎭 UI layer</b>Playwright sync API + Page Object Model in <code>pages/</code>.</div>
+    <div class="card purple"><b class="t">🌐 API layer</b>Reusable <code>BaseClient</code> + <code>AuthClient</code> over Playwright <code>APIRequestContext</code>.</div>
+    <div class="card yellow"><b class="t">⚙️ Configuration</b><code>config/settings.py</code> loads <code>.env</code> via python-dotenv.</div>
+    <div class="card orange"><b class="t">🤖 LangChain agents</b>Planner, Generator, Failure Analyzer, Healer in <code>agents/</code>.</div>
+    <div class="card gray"><b class="t">🔌 MCP</b>Browser, Filesystem and Tool Registry servers in <code>mcp/</code>.</div>
+  </div>
+
+  <h3>Technology stack</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Layer</th><th>Technology</th><th>Purpose</th></tr>
+    <tr><td>Language</td><td>Python 3</td><td>All backend, automation and agent code</td></tr>
+    <tr><td>Test runner</td><td>pytest</td><td>Discovery, fixtures, execution, reporting</td></tr>
+    <tr><td>Browser automation</td><td>Playwright (sync API)</td><td>Chromium UI tests</td></tr>
+    <tr><td>API client</td><td>Playwright APIRequestContext</td><td>REST API tests</td></tr>
+    <tr><td>AI orchestration</td><td>LangChain · LangGraph</td><td>Agent workflow, structured output, state graph</td></tr>
+    <tr><td>AI schemas</td><td>Pydantic</td><td>Typed agent input/output validation</td></tr>
+    <tr><td>AI providers</td><td>Groq · Gemini · NVIDIA</td><td>LLM backends via ChatGroq, ChatGoogleGenerativeAI, ChatNVIDIA</td></tr>
+    <tr><td>Config</td><td>python-dotenv</td><td>Loads <code>.env</code> into <code>os.environ</code></td></tr>
+    <tr><td>MCP</td><td>Plain Python classes</td><td>Browser, filesystem, tool registry stubs</td></tr>
+    <tr><td>Prompts</td><td>Markdown templates</td><td>v1-v4 + UI/API test templates</td></tr>
+    <tr><td>CI/CD</td><td>GitHub Actions</td><td>Install, browser install, pytest, artifacts</td></tr>
+  </table></div>
+</section>
+
+<!-- ======================= 3. AGENT FLOW ======================= -->
+<section id="flow">
+  <h2><span class="num" style="--n:#f59e0b">3</span>How the agents flow</h2>
+  <p class="sub">The Planner reads a user story and proposes test scenarios. The Generator turns scenarios into Python test code. The Failure Analyzer classifies pytest failures. The Healer suggests alternative locators when selectors break. LangGraph orchestrates all four through shared state.</p>
+
+  <div class="modes" role="group" aria-label="Request type">
+    <span class="label">Request type</span>
+    <button type="button" data-mode="plan" aria-pressed="false">📋 Plan test scenarios</button>
+    <button type="button" data-mode="generate" aria-pressed="true">🧪 Generate test code</button>
+    <button type="button" data-mode="analyse" aria-pressed="false">🔍 Analyse failure</button>
+    <button type="button" data-mode="heal" aria-pressed="false">🩹 Heal locator</button>
+  </div>
+  <div class="flow-wrap">
+    <svg id="flow-svg" viewBox="0 0 1180 460" role="img" aria-label="Agent pipeline: Planner, Generator, Failure Analyzer, Healer, with prompt templates and MCP tools alongside."></svg>
+  </div>
+  <div class="legend" aria-hidden="true">
+    <span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="#1f2633" stroke-width="2.6" stroke-dasharray="7 5"/></svg>planned route</span>
+    <span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="2 4"/></svg>reads prompts or calls MCP</span>
+    <span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="#06b6d4" stroke-width="1.6" stroke-dasharray="4 4"/></svg>agent interaction</span>
+  </div>
+  <div class="readout" aria-live="polite">
+    <div><h5>Example request</h5><p id="mode-req">“Generate login test cases”</p></div>
+    <div><h5>Planned agents</h5><div class="chips" id="mode-plan"></div><p id="mode-note" style="margin-top:6px;color:var(--muted);font-size:15px"></p></div>
+  </div>
+
+  <h3>Routing table</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Request</th><th>Example</th><th>Agents involved</th></tr>
+    <tr><td class="id">plan</td><td>"Plan login test scenarios"</td><td><code>PlannerAgent</code></td></tr>
+    <tr><td class="id">generate</td><td>"Generate login test code"</td><td><code>PlannerAgent</code> → <code>GeneratorAgent</code></td></tr>
+    <tr><td class="id">analyse</td><td>"Why did test_login fail?"</td><td><code>FailureAnalyzerAgent</code></td></tr>
+    <tr><td class="id">heal</td><td>"Fix the login button locator"</td><td><code>HealerAgent</code></td></tr>
+  </table></div>
+
+  <h3>Shared state keys (QAWorkflowState)</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Key</th><th>Written by</th><th>Read by</th></tr>
+    <tr><td class="id">mode</td><td>User / CLI</td><td>All agents (route entry)</td></tr>
+    <tr><td class="id">user_story</td><td>User / dashboard</td><td>Planner, Generator</td></tr>
+    <tr><td class="id">scenario</td><td>Planner</td><td>Generator</td></tr>
+    <tr><td class="id">test_type</td><td>User / Planner</td><td>Generator</td></tr>
+    <tr><td class="id">failure</td><td>pytest output</td><td>Failure Analyzer, Healer</td></tr>
+    <tr><td class="id">old_locator</td><td>User / dashboard</td><td>Healer</td></tr>
+    <tr><td class="id">page_html</td><td>User / dashboard</td><td>Healer</td></tr>
+    <tr><td class="id">plan_result</td><td>Planner</td><td>Generator, dashboard</td></tr>
+    <tr><td class="id">generation_result</td><td>Generator</td><td>Dashboard, human review</td></tr>
+    <tr><td class="id">analysis_result</td><td>Failure Analyzer</td><td>Dashboard, Healer</td></tr>
+    <tr><td class="id">heal_result</td><td>Healer</td><td>Dashboard, human review</td></tr>
+    <tr><td class="id">errors</td><td>Every agent (appended)</td><td>Final report</td></tr>
+  </table></div>
+
+  <h3>The end-to-end demonstration, step by step</h3>
+  <ol class="steps">
+    <li><span class="dot" style="--n:#64748b">1</span><div><div class="head"><h4>📋 Write a user story</h4><span class="pill p-gray">Planner</span></div><p>Describe the feature and acceptance criteria in plain language.</p></div></li>
+    <li><span class="dot" style="--n:#4f46e5">2</span><div><div class="head"><h4>🎯 Plan scenarios</h4><span class="pill p-gray">PlannerAgent</span></div><p>Planner proposes positive, negative and boundary test scenarios using Pydantic <code>PlanOutput</code> schema.</p></div></li>
+    <li><span class="dot" style="--n:#8b5cf6">3</span><div><div class="head"><h4>🧪 Generate code</h4><span class="pill p-gray">GeneratorAgent</span></div><p>Generator produces Python Playwright test code from scenarios using Pydantic <code>GeneratedTestOutput</code> schema.</p></div></li>
+    <li><span class="dot" style="--n:#f59e0b">4</span><div><div class="head"><h4>👀 Human review</h4><span class="pill p-gray">Human</span></div><p>Engineer reviews generated code before it is committed. <code>requires_approval=True</code> enforced.</p></div></li>
+    <li><span class="dot" style="--n:#f97316">5</span><div><div class="head"><h4>▶️ Execute tests</h4><span class="pill p-gray">pytest</span></div><p>Run the approved tests with pytest.</p></div></li>
+    <li><span class="dot" style="--n:#ec4899">6</span><div><div class="head"><h4>🔍 Analyse failures</h4><span class="pill p-gray">FailureAnalyzerAgent</span></div><p>Classify failures into one of six categories using Pydantic <code>FailureAnalysisOutput</code> schema.</p></div></li>
+    <li><span class="dot" style="--n:#0ea5e9">7</span><div><div class="head"><h4>🩹 Heal locators</h4><span class="pill p-gray">HealerAgent</span></div><p>Suggest alternative locators for broken selectors using Pydantic <code>LocatorHealOutput</code> schema (requires approval).</p></div></li>
+  </ol>
+</section>
+
+<!-- ======================= 4. AGENTS ======================= -->
+<section id="agents">
+  <h2><span class="num" style="--n:#8b5cf6">4</span>The four LangChain agents</h2>
+  <p class="sub">Every agent extends <code>BaseAIAgent</code> in <code>agents/base_agent.py</code>, uses LangChain <code>create_agent</code> with <code>ToolStrategy</code> for structured Pydantic output, and reads AI keys from <code>config/settings.py</code> (loaded from <code>.env</code>). They degrade gracefully when no key is configured.</p>
+  <div class="agent-jump">
+    <a href="#agent-1" style="--c:#4f46e5">📋 1. Planner Agent</a>
+    <a href="#agent-2" style="--c:#8b5cf6">🧪 2. Generator Agent</a>
+    <a href="#agent-3" style="--c:#ec4899">🔍 3. Failure Analyzer Agent</a>
+    <a href="#agent-4" style="--c:#0ea5e9">🩹 4. Healer Agent</a>
+  </div>
+
+  <article class="agent" id="agent-1" style="--c:#4f46e5;--tint:#eef0ff">
+    <div class="agent-top"><div class="who"><span class="badge">1</span><div><h4>📋 Planner Agent</h4><div class="role"><code>planner_agent.py</code> · <code>plan(user_story)</code></div></div></div><span class="pill p-gray">LangChain agent</span></div>
+    <div class="agent-body">
+      <div class="kv"><h5>Purpose</h5><p>Read user stories and acceptance criteria, identify testable requirements and generate structured test scenarios.</p></div>
+      <div class="kv"><h5>Responsibilities</h5><ul><li>Understand business workflows</li><li>Identify positive, negative and boundary scenarios</li><li>Identify UI and API coverage</li><li>Identify missing test coverage</li></ul></div>
+      <div class="io full"><div class="kv"><h5>Input</h5><p><code>user_story</code> string from the user.</p></div><div class="kv"><h5>Output</h5><p>Dictionary with <code>scenarios</code>, <code>coverage</code>, <code>missing_coverage</code>, <code>ai_enabled</code>, <code>provider</code>, <code>model</code>, <code>fallback_used</code>.</p></div></div>
+      <div class="kv"><h5>Pydantic schema</h5><p><code>PlanOutput</code> with <code>PlannedScenario</code> items (name, scenario_type, layer, description, expected_result).</p></div>
+      <div class="kv"><h5>Internal logic</h5><ul><li>Reads AI keys from <code>Settings</code> (Groq → Gemini → NVIDIA)</li><li>Uses <code>ChatPromptTemplate</code> + <code>ToolStrategy</code> for structured output</li><li>Falls back to deterministic scenarios when LLM unavailable</li></ul></div>
+      <div class="kv"><h5>Checks</h5><ul class="checks"><li><span class="pill p-red">graceful</span><span>Works without an AI key</span></li><li><span class="pill p-red">no overwrite</span><span>Never modifies test code automatically</span></li></ul></div>
+    </div>
+  </article>
+
+  <article class="agent" id="agent-2" style="--c:#8b5cf6;--tint:#f3efff">
+    <div class="agent-top"><div class="who"><span class="badge">2</span><div><h4>🧪 Generator Agent</h4><div class="role"><code>generator_agent.py</code> · <code>generate(scenario, test_type)</code></div></div></div><span class="pill p-gray">LangChain agent</span></div>
+    <div class="agent-body">
+      <div class="kv"><h5>Purpose</h5><p>Convert test scenarios into Python Playwright code following POM conventions.</p></div>
+      <div class="kv"><h5>Responsibilities</h5><ul><li>Follow Page Object Model</li><li>Reuse fixtures and utilities</li><li>Generate UI and API automation tests</li><li>Avoid duplicate implementations</li></ul></div>
+      <div class="io full"><div class="kv"><h5>Input</h5><p><code>scenario</code> string or dict from Planner, plus <code>test_type</code> (ui/api/e2e).</p></div><div class="kv"><h5>Output</h5><p>Dictionary with <code>code</code>, <code>test_name</code>, <code>test_type</code>, <code>target_file_suggestion</code>, <code>imports_used</code>, <code>requires_approval=True</code>.</p></div></div>
+      <div class="kv"><h5>Pydantic schema</h5><p><code>GeneratedTestOutput</code> with code, test_name, test_type, target_file_suggestion, imports_used.</p></div>
+      <div class="kv"><h5>Internal logic</h5><ul><li>Reads UI/API prompt templates from <code>prompts/templates/</code></li><li>Reads AI keys from <code>Settings</code></li><li>Falls back to stub code when LLM unavailable</li></ul></div>
+      <div class="kv"><h5>Checks</h5><ul class="checks"><li><span class="pill p-red">no overwrite</span><span>Never overwrites working test code without review</span></li><li><span class="pill p-red">approval required</span><span><code>requires_approval=True</code> always set</span></li></ul></div>
+    </div>
+  </article>
+
+  <article class="agent" id="agent-3" style="--c:#ec4899;--tint:#fdeef6">
+    <div class="agent-top"><div class="who"><span class="badge">3</span><div><h4>🔍 Failure Analyzer Agent</h4><div class="role"><code>failure_analyzer_agent.py</code> · <code>analyze(failure)</code></div></div></div><span class="pill p-gray">LangChain agent</span></div>
+    <div class="agent-body">
+      <div class="kv"><h5>Purpose</h5><p>Read pytest execution results and classify failures into root-cause categories.</p></div>
+      <div class="kv"><h5>Responsibilities</h5><ul><li>Analyze screenshots, traces and logs</li><li>Identify possible root causes</li><li>Classify into six categories</li><li>Generate an understandable failure analysis report</li></ul></div>
+      <div class="io full"><div class="kv"><h5>Input</h5><p><code>failure</code> details (test name, message, screenshot, logs).</p></div><div class="kv"><h5>Output</h5><p>Dictionary with <code>category</code>, <code>reason</code>, <code>evidence_summary</code>, <code>suggested_next_step</code>.</p></div></div>
+      <div class="kv"><h5>Pydantic schema</h5><p><code>FailureAnalysisOutput</code> with <code>FailureCategory</code> literal type.</p></div>
+      <div class="kv"><h5>Categories</h5><ul class="checks"><li><span class="pill p-blue">Application defect</span><span>Bug in the application under test</span></li><li><span class="pill p-blue">Automation defect</span><span>Bug in the test code itself</span></li><li><span class="pill p-blue">Locator issue</span><span>Selector no longer matches the UI</span></li><li><span class="pill p-blue">Test data issue</span><span>Wrong or missing test data</span></li><li><span class="pill p-blue">Environment issue</span><span>Staging/QA environment problem</span></li><li><span class="pill p-blue">Infrastructure issue</span><span>CI runner, network or browser problem</span></li></ul></div>
+      <div class="kv"><h5>Checks</h5><ul class="checks"><li><span class="pill p-red">no auto-fix</span><span>Reports only, never changes code automatically</span></li></ul></div>
+    </div>
+  </article>
+
+  <article class="agent" id="agent-4" style="--c:#0ea5e9;--tint:#e9f6fe">
+    <div class="agent-top"><div class="who"><span class="badge">4</span><div><h4>🩹 Healer Agent</h4><div class="role"><code>healer_agent.py</code> · <code>suggest_locator(old_locator, page_html, error_message)</code></div></div></div><span class="pill p-gray">LangChain agent</span></div>
+    <div class="agent-body">
+      <div class="kv"><h5>Purpose</h5><p>Detect locator-related failures and suggest alternative locators.</p></div>
+      <div class="kv"><h5>Responsibilities</h5><ul><li>Inspect current page evidence</li><li>Suggest alternative locators</li><li>Validate proposed locator changes</li><li>Generate a proposed code patch</li><li>Preserve the original locator and failure evidence</li></ul></div>
+      <div class="io full"><div class="kv"><h5>Input</h5><p><code>old_locator</code>, <code>page_html</code>, optional <code>error_message</code>.</p></div><div class="kv"><h5>Output</h5><p>Dictionary with <code>original_locator</code>, <code>suggested_locator</code>, <code>locator_strategy</code>, <code>reason</code>, <code>proposed_patch</code>, <code>requires_approval=True</code>.</p></div></div>
+      <div class="kv"><h5>Pydantic schema</h5><p><code>LocatorHealOutput</code> with suggested_locator, locator_strategy, reason, proposed_patch.</p></div>
+      <div class="kv"><h5>Internal logic</h5><ul><li>Reads AI keys from <code>Settings</code></li><li>Falls back to returning original locator when LLM unavailable</li></ul></div>
+      <div class="kv"><h5>Checks</h5><ul class="checks"><li><span class="pill p-red">approval required</span><span>Changes must be validated and approved by an engineer</span></li><li><span class="pill p-red">preserve evidence</span><span>Original locator and failure evidence are kept</span></li></ul></div>
+    </div>
+  </article>
+
+  <div class="note warn"><b>🛡️ Human-in-the-loop safety.</b> GeneratorAgent and HealerAgent always return <code>requires_approval=True</code>. No generated code or locator patch is ever applied silently — an engineer must review and approve before adoption.</div>
+</section>
+
+<!-- ======================= 5. AUTOMATION ======================= -->
+<section id="automation">
+  <h2><span class="num" style="--n:#ec4899">5</span>Automation framework (UI)</h2>
+  <p class="sub">Page Object Model for the OrangeHRM demo site. Locators use role-based and label-based strategies; Playwright auto-waiting replaces hard-coded sleeps.</p>
+
+  <div class="split">
+    <div>
+      <h3>Page object structure</h3>
+<pre class="tree">pages/
+├── login_page.py          # LoginPage: navigate, login, error handling
+├── dashboard_page.py      # DashboardPage: load check, PIM/Admin nav
+├── user_page.py           # UserPage: add user form, save
+└── components/
+    ├── header.py          # Header: logo, user dropdown
+    ├── sidebar.py         # Sidebar: menu item clicks
+    ├── modal.py           # Modal: visibility, close with Escape
+    └── data_table.py      # DataTable: row count, cell text</pre>
+    </div>
+    <div>
+      <h3>Locator strategy</h3>
+      <div class="table-wrap"><table>
+        <tr><th>Element</th><th>Locator example</th><th>Strategy</th></tr>
+        <tr><td class="id">Username field</td><td><code>input[name="username"]</code></td><td>Attribute-based</td></tr>
+        <tr><td class="id">Password field</td><td><code>input[name="password"]</code></td><td>Attribute-based</td></tr>
+        <tr><td class="id">Login button</td><td><code>button[type="submit"]</code></td><td>Attribute-based</td></tr>
+        <tr><td class="id">PIM menu</td><td><code>nav a:has-text("PIM")</code></td><td>Label-based</td></tr>
+        <tr><td class="id">Admin menu</td><td><code>nav a:has-text("Admin")</code></td><td>Label-based</td></tr>
+        <tr><td class="id">Error message</td><td><code>.oxd-alert-content-text</code></td><td>Class-based</td></tr>
+      </table></div>
+      <p class="sub" style="font-size:15px">No hard-coded XPath, no <code>time.sleep</code>. Timeouts come from <code>Settings.TIMEOUT</code>.</p>
+    </div>
+  </div>
+
+  <h3>Utilities</h3>
+  <div class="cards">
+    <div class="card blue"><b class="t">📝 logger.py</b><code>get_logger(name)</code> returns a configured Python logger writing to stdout.</div>
+    <div class="card purple"><b class="t">⏱️ waits.py</b><code>Waits.wait_for_selector</code> and <code>Waits.wait_for_navigation</code> wrappers.</div>
+    <div class="card cyan"><b class="t">📸 screenshot.py</b><code>Screenshot.capture(page, name)</code> saves full-page PNGs to <code>reports/screenshots/</code>.</div>
+    <div class="card orange"><b class="t">✅ assertions.py</b><code>Assertions.assert_equal</code>, <code>assert_true</code>, <code>assert_contains</code> with clear messages.</div>
+    <div class="card gray"><b class="t">🎲 data_generator.py</b>Random strings, emails, users and employees for dynamic test data.</div>
+  </div>
+</section>
+
+<!-- ======================= 6. API ======================= -->
+<section id="api">
+  <h2><span class="num" style="--n:#14b8a6">6</span>API automation layer</h2>
+  <p class="sub">Reusable REST API clients built on Playwright <code>APIRequestContext</code>, targeting the ReqRes demo API.</p>
+
+  <div class="split">
+    <div>
+      <h3>Client structure</h3>
+<pre class="tree">api/
+├── clients/
+│   ├── base_client.py     # BaseClient: GET, POST, PUT, PATCH, DELETE
+│   └── auth_client.py     # AuthClient: login endpoint
+├── endpoints/
+│   ├── user_endpoints.py  # UserEndpoints path constants
+│   └── employee_endpoints.py  # EmployeeEndpoints path constants
+└── schemas/
+    ├── user_schema.py     # JSON schemas for user responses
+    └── employee_schema.py # JSON schemas for employee responses</pre>
+    </div>
+    <div>
+      <h3>Endpoint constants</h3>
+      <div class="table-wrap"><table>
+        <tr><th>Class</th><th>Attribute</th><th>Value</th></tr>
+        <tr><td class="id">UserEndpoints</td><td><code>LOGIN</code></td><td><code>/login</code></td></tr>
+        <tr><td class="id">UserEndpoints</td><td><code>REGISTER</code></td><td><code>/register</code></td></tr>
+        <tr><td class="id">UserEndpoints</td><td><code>USERS</code> / <code>CREATE_USER</code></td><td><code>/users</code></td></tr>
+        <tr><td class="id">UserEndpoints</td><td><code>USER_BY_ID</code></td><td><code>/users/{id}</code></td></tr>
+        <tr><td class="id">EmployeeEndpoints</td><td><code>EMPLOYEES</code> / <code>CREATE_EMPLOYEE</code></td><td><code>/employees</code></td></tr>
+        <tr><td class="id">EmployeeEndpoints</td><td><code>EMPLOYEE_BY_ID</code></td><td><code>/employees/{id}</code></td></tr>
+      </table></div>
+      <p class="sub" style="font-size:15px">Base URL comes from <code>Settings.API_BASE_URL</code> (default: ReqRes).</p>
+    </div>
+  </div>
+
+  <h3>BaseClient HTTP verbs</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Method</th><th>Signature</th><th>Purpose</th></tr>
+    <tr><td class="id">get</td><td><code>(endpoint, headers=None)</code></td><td>Retrieve a resource</td></tr>
+    <tr><td class="id">post</td><td><code>(endpoint, data=None, headers=None)</code></td><td>Create a resource</td></tr>
+    <tr><td class="id">put</td><td><code>(endpoint, data=None, headers=None)</code></td><td>Replace a resource</td></tr>
+    <tr><td class="id">patch</td><td><code>(endpoint, data=None, headers=None)</code></td><td>Partially update a resource</td></tr>
+    <tr><td class="id">delete</td><td><code>(endpoint, headers=None)</code></td><td>Remove a resource</td></tr>
+  </table></div>
+</section>
+
+<!-- ======================= 7. MCP ======================= -->
+<section id="mcp">
+  <h2><span class="num" style="--n:#0ea5e9">7</span>MCP server stubs</h2>
+  <p class="sub">Model Context Protocol interfaces in <code>mcp/</code> for browser interaction, filesystem inspection and tool registration. Used by LangChain agent tools in <code>agents/tools.py</code>.</p>
+  <div class="cards">
+    <div class="card blue"><b class="t">🌐 BrowserServer</b><code>browser_server.py</code>: <code>launch()</code> simulates starting a browser through MCP.</div>
+    <div class="card purple"><b class="t">📁 FilesystemServer</b><code>filesystem_server.py</code>: <code>list_files(directory)</code> and <code>read(path, max_chars)</code> with least-privilege access, blocking <code>.env</code> files and path traversal.</div>
+    <div class="card cyan"><b class="t">🔌 ToolRegistry</b><code>tool_registry.py</code>: <code>register(name, tool)</code>, <code>get(name)</code>, <code>list_tools()</code> for registering named MCP tools.</div>
+  </div>
+  <div class="note warn"><b>Stubs only.</b> These classes define the interface for future MCP SDK integration. Agents should use tools only when required, with least-privilege filesystem access. The <code>mcp</code> Python SDK is not in <code>requirements.txt</code>.</div>
+</section>
+
+<!-- ======================= 8. PROMPTS ======================= -->
+<section id="prompts">
+  <h2><span class="num" style="--n:#f59e0b">8</span>Versioned prompt templates</h2>
+  <p class="sub">Prompt files in <code>prompts/</code> define objectives, inputs, instructions, expected output, constraints and validation criteria for AI-assisted workflows. Loaded by <code>agents/base_agent.py</code> via <code>load_prompt_text()</code>.</p>
+  <div class="table-wrap"><table>
+    <tr><th>File</th><th>Purpose</th></tr>
+    <tr><td class="id">v1_test_generation.md</td><td>Generate positive, negative and boundary test scenarios from a user story.</td></tr>
+    <tr><td class="id">v2_api_validation.md</td><td>Validate API requests, responses, status codes and JSON schemas.</td></tr>
+    <tr><td class="id">v3_failure_analysis.md</td><td>Analyze test failures and classify root-cause categories (six allowed types).</td></tr>
+    <tr><td class="id">v4_self_healing.md</td><td>Suggest alternative locators when a UI locator fails.</td></tr>
+    <tr><td class="id">templates/ui_test_template.md</td><td>Template for generating UI tests (Arrange-Act-Assert).</td></tr>
+    <tr><td class="id">templates/api_test_template.md</td><td>Template for generating API tests (Arrange-Act-Assert).</td></tr>
+  </table></div>
+</section>
+
+<!-- ======================= 9. CI/CD ======================= -->
+<section id="cicd">
+  <h2><span class="num" style="--n:#22c55e">9</span>CI/CD (GitHub Actions)</h2>
+  <p class="sub">Workflow at <code>.github/workflows/playwright-tests.yml</code> runs on push, pull request and schedule.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Step</th><th>Action</th></tr>
+    <tr><td class="id">Checkout</td><td>actions/checkout@v3</td></tr>
+    <tr><td class="id">Python setup</td><td>actions/setup-python@v4, Python 3.11</td></tr>
+    <tr><td class="id">Dependencies</td><td><code>pip install -r requirements.txt</code></td></tr>
+    <tr><td class="id">Browsers</td><td><code>playwright install</code></td></tr>
+    <tr><td class="id">Tests</td><td><code>pytest</code></td></tr>
+    <tr><td class="id">Artifacts</td><td>Upload <code>reports/</code> on failure</td></tr>
+  </table></div>
+  <div class="note"><b>Safety.</b> Destructive production tests are not run. Secrets come from GitHub secrets, never from committed files.</div>
+</section>
+
+<!-- ======================= 10. COVERAGE ======================= -->
+<section id="coverage">
+  <h2><span class="num" style="--n:#f97316">10</span>Test coverage</h2>
+  <p class="sub">79 tests collected across 9 test modules plus agent unit tests. UI tests target OrangeHRM; API tests target ReqRes.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Module</th><th>File</th><th>Tests</th><th>Focus</th></tr>
+    <tr><td class="id">UI - Login</td><td><code>tests/ui/test_login.py</code></td><td>12</td><td>Valid/invalid login, empty fields, page elements</td></tr>
+    <tr><td class="id">UI - Dashboard</td><td><code>tests/ui/test_dashboard.py</code></td><td>7</td><td>Dashboard load, sidebar navigation, URL checks</td></tr>
+    <tr><td class="id">UI - User Mgmt</td><td><code>tests/ui/test_user_management.py</code></td><td>6</td><td>Admin navigation, Add user form, save button</td></tr>
+    <tr><td class="id">API - Auth</td><td><code>tests/api/test_authentication_api.py</code></td><td>7</td><td>Login success/failure, registration, missing fields</td></tr>
+    <tr><td class="id">API - User</td><td><code>tests/api/test_user_api.py</code></td><td>15</td><td>CRUD, schema, response time, negative cases</td></tr>
+    <tr><td class="id">API - Employee</td><td><code>tests/api/test_employee_api.py</code></td><td>13</td><td>CRUD, schema, response time, negative cases</td></tr>
+    <tr><td class="id">E2E - User</td><td><code>tests/e2e/test_user_workflow.py</code></td><td>5</td><td>Login → Admin/PIM navigation flows</td></tr>
+    <tr><td class="id">E2E - Employee</td><td><code>tests/e2e/test_employee_workflow.py</td><td>4</td><td>Login → create/search/update employee flows</td></tr>
+    <tr><td class="id"><b>Total</b></td><td><b>9 modules</b></td><td><b>69</b></td><td><b>UI + API + E2E coverage</b></td></tr>
+    <tr><td class="id">Agent unit tests</td><td><code>tests/unit/test_agents.py</td><td>10</td><td>Agent instantiation, fallback modes, schema validation</td></tr>
+    <tr><td class="id"><b>Grand total</b></td><td><b>10 modules</b></td><td><b>79</b></td><td><b>All tests collected by pytest</b></td></tr>
+  </table></div>
+</section>
+
+<!-- ======================= 11. RUN IT ======================= -->
+<section id="run-it">
+  <h2><span class="num" style="--n:#0ea5e9">11</span>Run it yourself</h2>
+  <p class="sub">Windows PowerShell shown; the README has macOS and Linux equivalents. Run everything from the project root.</p>
+  <div class="code-head"><span>1 · Create and activate virtual environment</span><button class="btn" type="button" data-copy>Copy</button></div>
+<pre><code>python -m venv venv
+.\venv\Scripts\Activate.ps1</code></pre>
+  <div class="code-head"><span>2 · Install dependencies and Playwright browser</span><button class="btn" type="button" data-copy>Copy</button></div>
+<pre><code>pip install -r requirements.txt
+playwright install chromium</code></pre>
+  <div class="code-head"><span>3 · Set up .env file</span><button class="btn" type="button" data-copy>Copy</button></div>
+<pre><code>copy .env.example .env</code></pre>
+<p class="sub" style="margin-top:8px">Edit <code>.env</code> with your values (BASE_URL, BROWSER, HEADLESS, TIMEOUT, API_BASE_URL, USERNAME, PASSWORD and optional AI keys: Groq Key, Google gemoni key, NVDIA Key, NVDIA Test key). Never commit <code>.env</code>.</p>
+  <div class="code-head"><span>4 · Collect and run tests</span><button class="btn" type="button" data-copy>Copy</button></div>
+<pre><code>pytest --collect-only -q   # verify all tests collect
+pytest -v                  # run all tests
+pytest tests/ui            # UI tests only
+pytest tests/api           # API tests only
+pytest tests/e2e           # E2E tests only
+pytest --headed            # headed mode (browser visible)</code></pre>
+  <div class="code-head"><span>5 · Run LangChain agents demo</span><button class="btn" type="button" data-copy>Copy</button></div>
+<pre><code>python run_agents.py           # all four agents in fallback mode
+python run_agents.py --mode generate --story "User login flow"</code></pre>
+  <div class="code-head"><span>6 · Generate HTML report</span><button class="btn" type="button" data-copy>Copy</button></div>
+<pre><code>pip install pytest-html
+pytest --html=reports/html/report.html --self-contained-html</code></pre>
+  <div class="code-head"><span>7 · Deactivate environment</span><button class="btn" type="button" data-copy>Copy</button></div>
+<pre><code>deactivate</code></pre>
+</section>
+
+<!-- ======================= 12. LIMITS ======================= -->
+<section id="limits">
+  <h2><span class="num" style="--n:#64748b">12</span>Limits</h2>
+  <div class="cards">
+    <div class="card gray"><b class="t">🌐 Network dependent</b>UI tests need the OrangeHRM demo site online; API tests need ReqRes reachable.</div>
+    <div class="card yellow"><b class="t">🤖 Agents are stubs in fallback mode</b>Without live LLM access, agents return deterministic fallback output. Live LLM calls require network to Groq/Gemini/NVIDIA API.</div>
+    <div class="card gray"><b class="t">🔌 MCP is stubs</b>MCP server classes define interfaces; real MCP SDK integration is future work.</div>
+    <div class="card gray"><b class="t">🧩 No self-healing auto-apply</b>Healer suggestions require engineer approval before any code change.</div>
+    <div class="card gray"><b class="t">📍 Locator drift</b>Selectors target the current OrangeHRM demo HTML and may need updates as the site changes.</div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Built from the <code>python-playwright-intelligent-framework</code> project structure. Diagrams drawn with Mermaid.
+  <p id="mm-note" hidden style="color:#9b2216">Mermaid could not be loaded, so the diagram sources are shown as text.</p>
+</footer>
+
+<script>
+{
+  /* ---------- clickable agent flow (section 3) ---------- */
+  const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  const X0 = 150, STEP = 128, BW = 104, Y = 150, BH = 96, RAIL = 276, RY = 316, RH = 56;
+  const cx = (i) => X0 + i * STEP + BW / 2;
+  const ST = [
+    { id: "planner", n: "1", l: ["Planner", ""], ph: "Agent layer", c: "#4f46e5", d: "#4338ca", t: "#eef0ff", llm: true },
+    { id: "generator", n: "2", l: ["Generator", ""], ph: "Agent layer", c: "#8b5cf6", d: "#6d28d9", t: "#f3efff", llm: true },
+    { id: "failure_analyzer", n: "3", l: ["Failure", "Analyzer"], ph: "Agent layer", c: "#ec4899", d: "#be185d", t: "#fdeef6", llm: true },
+    { id: "healer", n: "4", l: ["Healer", ""], ph: "Agent layer", c: "#0ea5e9", d: "#0369a1", t: "#e7f6fe", llm: true },
+    { id: "prompts", n: "📄", l: ["Prompt", "templates"], ph: "prompts/", c: "#f59e0b", d: "#b45309", t: "#fff6dd", llm: false },
+    { id: "mcp", n: "🔌", l: ["MCP", "servers"], ph: "mcp/", c: "#334155", d: "#334155", t: "#eef1f6", llm: false },
+    { id: "pytest", n: "🧪", l: ["pytest", "runner"], ph: "conftest.py", c: "#22c55e", d: "#16a34a", t: "#eefbf3", llm: false },
+    { id: "reports", n: "📊", l: ["Reports", ""], ph: "reports/", c: "#334155", d: "#334155", t: "#eef1f6", llm: false },
+  ];
+  const RES = [
+    { from: [0], a: "📄 prompts/", b: "v1-v4 + templates" },
+    { from: [1, 2, 3], a: "🔌 mcp/", b: "browser · filesystem · tool registry" },
+    { from: [4], a: "🧪 pytest", b: "tests/ui, tests/api, tests/e2e" },
+    { from: [6], a: "📊 reports/", b: "HTML, screenshots, videos, traces, logs" },
+  ];
+  const PLANS = {
+    plan: { ex: "Plan login test scenarios", nodes: [0, 4], note: "Only the Planner Agent runs. It reads the user story and returns scenarios with coverage areas." },
+    generate: { ex: "Generate login test code", nodes: [0, 1, 4], note: "Planner proposes scenarios, Generator converts them to Python Playwright code." },
+    analyse: { ex: "Why did test_login fail?", nodes: [2, 4], note: "Failure Analyzer classifies the failure into one of six root-cause categories." },
+    heal: { ex: "Fix the login button locator", nodes: [3, 4], note: "Healer inspects page evidence and suggests alternative locators (requires approval)." },
+  };
+
+  const svg = document.getElementById("flow-svg");
+  const marker = (id, fill) => `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${fill}"/></marker>`;
+  let h = `<defs>${marker("ah", "#a3acbb")}${marker("ah-on", "#1f2633")}</defs>`;
+  const bandW = 4 * STEP + BW;
+  h += `<rect x="${X0}" y="36" width="${bandW}" height="48" rx="12" fill="#cffafe" stroke="#06b6d4" stroke-width="1.5"/>`;
+  h += `<text x="${X0 + bandW / 2}" y="66" text-anchor="middle" class="bt">🤖 AI agents assist · human approves all changes · no automatic code modification</text>`;
+  ST.forEach((s, i) => { if (s.llm) h += `<line class="llm" data-i="${i}" x1="${cx(i)}" y1="84" x2="${cx(i)}" y2="${Y - 2}"/>`; });
+  h += `<line class="rail" x1="120" y1="${RAIL}" x2="${cx(7)}" y2="${RAIL}"/><text x="14" y="${RAIL + 4}" class="lab">agent flow</text>`;
+  h += `<g id="jumps"></g>`;
+  h += `<rect x="14" y="${Y}" width="112" height="${BH}" rx="14" fill="#1e293b"/>`;
+  h += `<text x="70" y="${Y + 32}" text-anchor="middle" font-size="20">💬</text><text x="70" y="${Y + 58}" text-anchor="middle" class="sn" style="fill:#fff">User request</text><text x="70" y="${Y + 78}" text-anchor="middle" class="sp" style="fill:#cbd5e1">user story or failure</text>`;
+  h += `<line class="edge on" x1="128" y1="${Y + BH / 2}" x2="${X0 - 3}" y2="${Y + BH / 2}" marker-end="url(#ah-on)"/>`;
+  for (let i = 0; i < 7; i++) {
+    h += `<line class="edge" data-e="${i}" x1="${X0 + i * STEP + BW + 2}" y1="${Y + BH / 2}" x2="${X0 + (i + 1) * STEP - 3}" y2="${Y + BH / 2}" marker-end="url(#ah)"/>`;
+  }
+  RES.forEach((r) => {
+    const first = r.from[0], last = r.from[r.from.length - 1];
+    const x = X0 + first * STEP, w = (last - first) * STEP + BW;
+    h += `<g class="res" data-from="${r.from.join(",")}">`;
+    r.from.forEach((i) => { h += `<line class="conn" x1="${cx(i) + 30}" y1="${Y + BH}" x2="${cx(i) + 30}" y2="${RY}"/>`; });
+    h += `<rect x="${x}" y="${RY}" width="${w}" height="${RH}" rx="10" fill="#ffffff" stroke="#cbd5e1"/>`;
+    h += `<text x="${x + w / 2}" y="${RY + 23}" text-anchor="middle" class="ra">${esc(r.a)}</text><text x="${x + w / 2}" y="${RY + 42}" text-anchor="middle" class="rb">${esc(r.b)}</text></g>`;
+  });
+  ST.forEach((s, i) => {
+    const x = X0 + i * STEP;
+    h += `<g class="st" data-i="${i}"><rect x="${x}" y="${Y}" width="${BW}" height="${BH}" rx="14" fill="${s.t}" stroke="${s.c}" stroke-width="2.5"/>`;
+    h += `<circle cx="${cx(i)}" cy="${Y + 24}" r="14" fill="${s.d}"/><text x="${cx(i)}" y="${Y + 29}" text-anchor="middle" class="nb">${esc(s.n)}</text>`;
+    if (s.l[1]) h += `<text x="${cx(i)}" y="${Y + 56}" text-anchor="middle" class="sn">${esc(s.l[0])}</text><text x="${cx(i)}" y="${Y + 72}" text-anchor="middle" class="sn">${esc(s.l[1])}</text>`;
+    else h += `<text x="${cx(i)}" y="${Y + 64}" text-anchor="middle" class="sn">${esc(s.l[0])}</text>`;
+    h += `<text x="${cx(i)}" y="${Y + 89}" text-anchor="middle" class="sp">${esc(s.ph)}</text></g>`;
+  });
+  const splitX = X0 + 3 * STEP + BW + 12;
+  h += `<line x1="${splitX}" y1="96" x2="${splitX}" y2="446" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 6"/>`;
+  h += `<text x="${splitX - 12}" y="440" text-anchor="end" class="lab">Workflow · plan → generate → review → execute → analyse → heal</text>`;
+  h += `<text x="${splitX + 12}" y="440" class="lab">Human gates · review before any code change</text>`;
+  svg.innerHTML = h;
+  const jumps = svg.querySelector("#jumps");
+
+  const buttons = [...document.querySelectorAll(".modes button")];
+  const setMode = (key) => {
+    const p = PLANS[key];
+    if (!p) return;
+    const on = new Set(p.nodes);
+    const pairs = p.nodes.slice(1).map((b, k) => [p.nodes[k], b]);
+    svg.querySelectorAll(".st").forEach((g) => g.classList.toggle("off", !on.has(+g.dataset.i)));
+    svg.querySelectorAll(".llm").forEach((l) => l.classList.toggle("off", !on.has(+l.dataset.i)));
+    svg.querySelectorAll(".res").forEach((g) => g.classList.toggle("off", !g.dataset.from.split(",").some((i) => on.has(+i))));
+    svg.querySelectorAll(".edge[data-e]").forEach((e) => {
+      const i = +e.dataset.e;
+      const active = pairs.some(([a, b]) => a === i && b === i + 1);
+      e.classList.toggle("on", active);
+      e.setAttribute("marker-end", active ? "url(#ah-on)" : "url(#ah)");
+    });
+    jumps.innerHTML = pairs.filter(([a, b]) => b !== a + 1)
+      .map(([a, b]) => `<path class="jump" d="M${cx(a)} ${Y + BH + 2} V${RAIL} H${cx(b)} V${Y + BH + 6}" marker-end="url(#ah-on)"/>`).join("");
+    document.getElementById("mode-req").textContent = `“${p.ex}”`;
+    document.getElementById("mode-plan").innerHTML = p.nodes
+      .map((i) => `<span class="chip" style="--c:${ST[i].d}">${esc(ST[i].id)}</span>`).join('<span aria-hidden="true">→</span>');
+    document.getElementById("mode-note").textContent = p.note;
+    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === key)));
+  };
+  buttons.forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+  setMode("generate");
+
+  /* ---------- copy buttons ---------- */
+  document.querySelectorAll("[data-copy]").forEach((btn) => btn.addEventListener("click", () => {
+    const pre = btn.parentElement.nextElementSibling;
+    const done = (text) => { btn.textContent = text; setTimeout(() => { btn.textContent = "Copy"; }, 1600); };
+    if (!navigator.clipboard) { done("Select to copy"); return; }
+    navigator.clipboard.writeText(pre.textContent).then(() => done("Copied"), () => done("Select to copy"));
+  }));
+
+  /* ---------- highlight the nav pill of the section in view ---------- */
+  const links = [...document.querySelectorAll("nav.pills a")];
+  const byId = Object.fromEntries(links.map((a) => [a.getAttribute("href").slice(1), a]));
+  if ("IntersectionObserver" in window) {
+    const navObserver = new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (en.isIntersecting && byId[en.target.id]) { links.forEach((a) => a.removeAttribute("aria-current")); byId[en.target.id].setAttribute("aria-current", "true"); }
+    }), { rootMargin: "-25% 0px -65% 0px" });
+    document.querySelectorAll("main > section").forEach((s) => navObserver.observe(s));
+  }
+
+  /* ---------- Mermaid diagrams ---------- */
+  const mm = document.createElement("script");
+  mm.src = "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js";
+  mm.onload = () => {
+    try {
+      window.mermaid.initialize({
+        startOnLoad: false, theme: "base", securityLevel: "strict",
+        themeVariables: { fontFamily: "Segoe UI, system-ui, sans-serif", fontSize: "15px", primaryColor: "#dbeafe", primaryBorderColor: "#3b82f6", primaryTextColor: "#1e293b", lineColor: "#64748b" },
+        flowchart: { curve: "basis", htmlLabels: true },
+      });
+      window.mermaid.run({ querySelector: "pre.mermaid", suppressErrors: true }).catch((err) => console.error(err));
+    } catch (err) { console.error(err); }
+  };
+  mm.onerror = () => { document.getElementById("mm-note").hidden = false; };
+  document.body.appendChild(mm);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# .gitignore - Files and folders ignored by Git.
+#
+# Patterns listed here are excluded from version control. This keeps
+# secrets, build artifacts, and local test output out of the repository.
+
+# Python bytecode cache directories and compiled files.
+__pycache__/
+*.pyc
+
+# Local environment file containing secrets and configuration values.
+# Never commit .env; use .env.example as a template instead.
+.env
+
+# Playwright test artifacts and reports directory.
+.reports/
+
+# Log files generated during test execution.
+*.log

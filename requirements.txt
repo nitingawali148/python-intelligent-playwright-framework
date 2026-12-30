@@ -1,0 +1,35 @@
+# Python package dependencies for the Playwright Automation Framework.
+#
+# Install all dependencies with:
+#     pip install -r requirements.txt
+#
+# Each package below serves a specific purpose in the framework:
+
+# Playwright provides browser automation for Chromium, Firefox, and WebKit.
+# It is the core UI automation engine used by page objects and fixtures.
+playwright
+
+# Pytest is the test runner used to discover, execute, and report on tests.
+# It supports fixtures, parametrization, and plugins such as pytest-playwright.
+pytest
+
+# pytest-playwright integrates Playwright with Pytest, providing browser
+# lifecycle management and page fixtures for UI tests.
+pytest-playwright
+
+# python-dotenv loads environment variables from a .env file into os.environ.
+# The framework uses it in config/settings.py to read BASE_URL, credentials,
+# browser choice, timeout, and AI API keys without hard-coding them.
+python-dotenv
+
+# LangChain core abstractions (ChatPromptTemplate, structured outputs, runnables)
+# and agent orchestration used by the AI agent layer in agents/.
+langchain
+langchain-core
+
+# LangChain provider integrations matching keys configured in .env:
+# Groq (GROQ_API_KEY), Google Gemini (GOOGLE_GEMINI_API_KEY),
+# and NVIDIA NIM (NVIDIA_API_KEY / NVIDIA_TEST_API_KEY).
+langchain-groq
+langchain-google-genai
+langchain-nvidia-ai-endpoints

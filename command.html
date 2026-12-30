@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Playwright Framework - All Commands from Scratch</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f4f4f9;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #2980b9;
+            border-left: 5px solid #3498db;
+            padding-left: 10px;
+            margin-top: 30px;
+        }
+        h3 {
+            color: #16a085;
+        }
+        .platform-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+        .win { background: #007acc; color: white; }
+        .mac { background: #000000; color: white; }
+        .linux { background: #fcc624; color: black; }
+        .all { background: #27ae60; color: white; }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+            margin: 10px 0;
+        }
+        code {
+            background: #e8e8e8;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            color: #c7254e;
+        }
+        .note {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 10px 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        .warning {
+            background: #f8d7da;
+            border-left: 5px solid #dc3545;
+            padding: 10px 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background: #3498db;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        .workflow {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Playwright Framework - All Commands from Scratch</h1>
+
+    <p>This guide provides every command you need, from creating a virtual environment to running tests. Commands are shown for <strong>Windows (PowerShell)</strong> and <strong>Mac/Linux (Terminal)</strong>.</p>
+
+    <h2>1. Open Terminal in Project Folder</h2>
+
+    <h3>Windows (PowerShell)</h3>
+    <pre><code>cd "D:\POC\1.Python-Based Intelligent Playwright Framework\python-playwright-intelligent-framework"</code></pre>
+
+    <h3>Mac / Linux</h3>
+    <pre><code>cd "/path/to/python-playwright-intelligent-framework"</code></pre>
+
+    <h2>2. Check Python Installation</h2>
+
+    <h3>Windows</h3>
+    <pre><code>python --version
+or
+py --version</code></pre>
+
+    <h3>Mac / Linux</h3>
+    <pre><code>python3 --version</code></pre>
+
+    <h2>3. Create Virtual Environment</h2>
+
+    <div class="note">
+        <strong>Note:</strong> This creates a folder named <code>venv</code> containing an isolated Python installation.
+    </div>
+
+    <h3>Windows</h3>
+    <pre><code>python -m venv venv</code></pre>
+
+    <h3>Mac / Linux</h3>
+    <pre><code>python3 -m venv venv</code></pre>
+
+    <h2>4. Activate Virtual Environment</h2>
+
+    <p>You will see <code>(venv)</code> at the start of your terminal prompt when activated.</p>
+
+    <h3><span class="platform-badge win">Windows (PowerShell)</span></h3>
+    <pre><code>.\venv\Scripts\Activate.ps1</code></pre>
+
+    <h3><span class="platform-badge win">Windows (Command Prompt)</span></h3>
+    <pre><code>venv\Scripts\activate.bat</code></pre>
+
+    <h3><span class="platform-badge mac">Mac</span><span class="platform-badge linux">Linux</span></h3>
+    <pre><code>source venv/bin/activate</code></pre>
+
+    <h2>5. Upgrade pip (Recommended)</h2>
+
+    <pre><code><span class="platform-badge all">All</span>python -m pip install --upgrade pip</code></pre>
+
+    <h2>6. Install Project Dependencies</h2>
+
+    <pre><code><span class="platform-badge all">All</span>pip install -r requirements.txt</code></pre>
+
+    <p><code>requirements.txt</code> contains: <code>playwright</code>, <code>pytest</code>, <code>pytest-playwright</code>, <code>python-dotenv</code></p>
+
+    <h2>7. Install Playwright Browsers</h2>
+
+    <pre><code><span class="platform-badge all">All</span>playwright install chromium</code></pre>
+
+    <p>To install all browsers (Chromium, Firefox, WebKit):</p>
+    <pre><code>playwright install</code></pre>
+
+    <p>To install with system dependencies (Linux only):</p>
+    <pre><code>playwright install --with-deps</code></pre>
+
+    <h2>8. Set Up Environment File</h2>
+
+    <h3>Windows</h3>
+    <pre><code>copy .env.example .env</code></pre>
+
+    <h3>Mac / Linux</h3>
+    <pre><code>cp .env.example .env</code></pre>
+
+    <p>Then open <code>.env</code> in a text editor and fill in your values:</p>
+    <pre><code>BASE_URL=https://opensource-demo.orangehrmlive.com
+BROWSER=chromium
+HEADLESS=true
+TIMEOUT=30000
+API_BASE_URL=https://reqres.in/api
+USERNAME=Admin
+PASSWORD=admin123</code></pre>
+
+    <div class="warning">
+        <strong>Warning:</strong> Never commit <code>.env</code> — it contains secrets. It is listed in <code>.gitignore</code>.
+    </div>
+
+    <h2>9. Run Tests</h2>
+
+    <h3>Run all tests</h3>
+    <pre><code><span class="platform-badge all">All</span>pytest</code></pre>
+
+    <h3>Run with verbose output</h3>
+    <pre><code>pytest -v</code></pre>
+
+    <h3>Run only UI tests</h3>
+    <pre><code>pytest tests/ui</code></pre>
+
+    <h3>Run only API tests</h3>
+    <pre><code>pytest tests/api</code></pre>
+
+    <h3>Run only E2E tests</h3>
+    <pre><code>pytest tests/e2e</code></pre>
+
+    <h3>Run a specific test file</h3>
+    <pre><code>pytest tests/ui/test_login.py</code></pre>
+
+    <h3>Run a specific test</h3>
+    <pre><code>pytest tests/ui/test_login.py::TestLogin::test_valid_login</code></pre>
+
+    <h3>Run tests headed (browser visible)</h3>
+    <pre><code>pytest -v --headed</code></pre>
+
+    <h2>10. Collect Tests Without Running</h2>
+
+    <pre><code>pytest --collect-only -q</code></pre>
+
+    <h2>11. Generate HTML Report</h2>
+
+    <p>First install:</p>
+    <pre><code>pip install pytest-html</code></pre>
+
+    <p>Then run:</p>
+    <pre><code>pytest --html=reports/html/report.html --self-contained-html</code></pre>
+
+    <h2>12. Deactivate Virtual Environment</h2>
+
+    <pre><code><span class="platform-badge all">All</span>deactivate</code></pre>
+
+    <h2>13. Complete Workflow (Copy-Paste)</h2>
+
+    <div class="workflow">
+        <h3>Windows</h3>
+        <pre><code># 1. Go to project folder
+cd "D:\POC\1.Python-Based Intelligent Playwright Framework\python-playwright-intelligent-framework"
+
+# 2. Create virtual environment
+python -m venv venv
+
+# 3. Activate virtual environment
+.\venv\Scripts\Activate.ps1
+
+# 4. Upgrade pip
+python -m pip install --upgrade pip
+
+# 5. Install dependencies
+pip install -r requirements.txt
+
+# 6. Install Playwright browser
+playwright install chromium
+
+# 7. Setup .env file
+copy .env.example .env
+
+# 8. Run all tests
+pytest -v</code></pre>
+    </div>
+
+    <div class="workflow">
+        <h3>Mac / Linux</h3>
+        <pre><code># 1. Go to project folder
+cd "/path/to/python-playwright-intelligent-framework"
+
+# 2. Create virtual environment
+python3 -m venv venv
+
+# 3. Activate virtual environment
+source venv/bin/activate
+
+# 4. Upgrade pip
+python3 -m pip install --upgrade pip
+
+# 5. Install dependencies
+pip install -r requirements.txt
+
+# 6. Install Playwright browser
+playwright install chromium
+
+# 7. Setup .env file
+cp .env.example .env
+
+# 8. Run all tests
+pytest -v</code></pre>
+    </div>
+
+    <h2>14. Useful Troubleshooting Commands</h2>
+
+    <h3>Check installed packages</h3>
+    <pre><code>pip list</code></pre>
+
+    <h3>Check Playwright version</h3>
+    <pre><code>playwright --version</code></pre>
+
+    <h3>Reinstall Playwright browsers</h3>
+    <pre><code>playwright install --force chromium</code></pre>
+
+    <h3>Uninstall virtual environment (delete venv folder)</h3>
+
+    <h4>Windows</h4>
+    <pre><code>Remove-Item -Recurse -Force venv</code></pre>
+
+    <h4>Mac / Linux</h4>
+    <pre><code>rm -rf venv</code></pre>
+
+    <h2>15. Quick Reference Table</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Task</th>
+                <th>Windows Command</th>
+                <th>Mac / Linux Command</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>Go to project</td><td><code>cd "path"</code></td><td><code>cd "/path"</code></td></tr>
+            <tr><td>Create venv</td><td><code>python -m venv venv</code></td><td><code>python3 -m venv venv</code></td></tr>
+            <tr><td>Activate venv</td><td><code>.\venv\Scripts\Activate.ps1</code></td><td><code>source venv/bin/activate</code></td></tr>
+            <tr><td>Upgrade pip</td><td><code>python -m pip install --upgrade pip</code></td><td><code>python3 -m pip install --upgrade pip</code></td></tr>
+            <tr><td>Install deps</td><td><code>pip install -r requirements.txt</code></td><td><code>pip install -r requirements.txt</code></td></tr>
+            <tr><td>Install browser</td><td><code>playwright install chromium</code></td><td><code>playwright install chromium</code></td></tr>
+            <tr><td>Copy env</td><td><code>copy .env.example .env</code></td><td><code>cp .env.example .env</code></td></tr>
+            <tr><td>Run tests</td><td><code>pytest -v</code></td><td><code>pytest -v</code></td></tr>
+            <tr><td>Deactivate</td><td><code>deactivate</code></td><td><code>deactivate</code></td></tr>
+        </tbody>
+    </table>
+
+</body>
+</html>
