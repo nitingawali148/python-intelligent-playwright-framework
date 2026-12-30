@@ -16,3 +16,6 @@ __pycache__/
 
 # Log files generated during test execution.
 *.log
+
+# Python virtual environment (never commit dependencies/interpreter).
+venv/
